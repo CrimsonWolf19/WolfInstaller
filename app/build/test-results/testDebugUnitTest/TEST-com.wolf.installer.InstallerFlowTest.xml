@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.wolf.installer.InstallerFlowTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T22:05:11" hostname="user-MS-7C95" time="0.022">
+  <properties/>
+  <testcase name="connect falha — tudo pulado" classname="com.wolf.installer.InstallerFlowTest" time="0.002"/>
+  <testcase name="package não detectado — pulado com motivo" classname="com.wolf.installer.InstallerFlowTest" time="0.007"/>
+  <testcase name="wolf completo — todos os passos com sucesso e ritual emitido" classname="com.wolf.installer.InstallerFlowTest" time="0.011"/>
+  <testcase name="install falha — passos seguintes pulados, sem ritual" classname="com.wolf.installer.InstallerFlowTest" time="0.0"/>
+  <testcase name="package genérico — grant das permissões, SEM ritual nem validação wolf" classname="com.wolf.installer.InstallerFlowTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

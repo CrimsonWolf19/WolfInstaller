@@ -1,0 +1,17 @@
+R_DEF: Internal format may change without notice
+local
+id btn_install
+id btn_mode_classic
+id btn_mode_wireless
+id btn_pair
+id btn_pick
+id et_code
+id et_ip
+id et_pair_port
+id et_port
+id scroll_log
+id tv_file
+id tv_log
+id tv_mode
+id wireless_fields
+layout activity_main

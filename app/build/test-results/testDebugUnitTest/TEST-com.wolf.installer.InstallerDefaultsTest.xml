@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.wolf.installer.InstallerDefaultsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T22:05:11" hostname="user-MS-7C95" time="0.0">
+  <properties/>
+  <testcase name="porta default é 5555" classname="com.wolf.installer.InstallerDefaultsTest" time="0.0"/>
+  <testcase name="hex das portas 8080 e 8081 no tcp6" classname="com.wolf.installer.InstallerDefaultsTest" time="0.0"/>
+  <testcase name="package do receiver WolfFloat é o alvo do ritual" classname="com.wolf.installer.InstallerDefaultsTest" time="0.0"/>
+  <testcase name="service de acessibilidade do WolfFloat" classname="com.wolf.installer.InstallerDefaultsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

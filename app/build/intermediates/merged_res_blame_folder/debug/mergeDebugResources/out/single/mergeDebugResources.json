@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "/home/user/.gradle/daemon/8.7/com.wolf.installer.app-debug-4:/layout_activity_main.xml.flat",
+        "source": "/home/user/.gradle/daemon/8.7/com.wolf.installer.app-main-6:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.wolf.installer.app-debug-4:/layout_activity_main.xml.flat",
+        "source": "com.wolf.installer.app-main-6:/layout/activity_main.xml"
+    }
+]

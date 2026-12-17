@@ -1,0 +1,15 @@
+com.wolf.installer:id/wireless_fields = 0x7f01000d
+com.wolf.installer:id/tv_mode = 0x7f01000c
+com.wolf.installer:id/tv_log = 0x7f01000b
+com.wolf.installer:id/tv_file = 0x7f01000a
+com.wolf.installer:id/et_ip = 0x7f010006
+com.wolf.installer:id/scroll_log = 0x7f010009
+com.wolf.installer:id/et_port = 0x7f010008
+com.wolf.installer:layout/activity_main = 0x7f020000
+com.wolf.installer:id/btn_pick = 0x7f010004
+com.wolf.installer:id/btn_mode_classic = 0x7f010001
+com.wolf.installer:id/btn_pair = 0x7f010003
+com.wolf.installer:id/et_pair_port = 0x7f010007
+com.wolf.installer:id/btn_mode_wireless = 0x7f010002
+com.wolf.installer:id/et_code = 0x7f010005
+com.wolf.installer:id/btn_install = 0x7f010000
