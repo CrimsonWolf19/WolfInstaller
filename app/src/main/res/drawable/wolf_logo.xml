@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo do lobo: cabeça angular, simétrica em x=60 (viewport 120x120).
+     Cabeça em vermelho (acento único); olhos recortados em preto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Cabeça: orelhas (picos no topo) → têmporas → maxilares → focinho pontudo. -->
+    <path
+        android:fillColor="@color/wolf_red"
+        android:pathData="M18,6 L44,30 L60,36 L76,30 L102,6 L94,46 L88,78 L60,114 L32,78 L26,46 Z" />
+
+    <!-- Olho esquerdo (recorte preto). -->
+    <path
+        android:fillColor="@color/wolf_black"
+        android:pathData="M32,52 L52,58 L42,68 Z" />
+
+    <!-- Olho direito (recorte preto, espelhado em x=60). -->
+    <path
+        android:fillColor="@color/wolf_black"
+        android:pathData="M88,52 L68,58 L78,68 Z" />
+</vector>

@@ -7,7 +7,8 @@
     <application
         android:allowBackup="true"
         android:label="Wolf Installer"
-        android:theme="@android:style/Theme.Material.Light">
+        android:icon="@drawable/wolf_logo"
+        android:theme="@style/Theme.WolfInstaller">
         <activity
             android:name=".MainActivity"
             android:exported="true">

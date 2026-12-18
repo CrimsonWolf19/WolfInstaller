@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta Wolf Installer: preto + vermelho (um único acento). -->
+<resources>
+    <!-- Base/preto: não é #000 puro — dá profundidade às superfícies. -->
+    <color name="wolf_black">#0A0A0C</color>
+    <color name="wolf_surface">#141417</color>
+    <color name="wolf_surface_alt">#1E1E23</color>
+    <color name="wolf_border">#26262B</color>
+
+    <!-- Acento único: vermelho. -->
+    <color name="wolf_red">#D92B2B</color>
+    <color name="wolf_red_deep">#7A1414</color>
+
+    <!-- Texto: branco é necessário para legibilidade sobre preto. -->
+    <color name="wolf_text">#EDEDEF</color>
+    <color name="wolf_text_dim">#8E8E93</color>
+</resources>
