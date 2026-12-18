@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.wolf.installer.ReportFormatterTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-17T22:05:11" hostname="user-MS-7C95" time="0.004">
-  <properties/>
-  <testcase name="sem detalhe não emite travessão" classname="com.wolf.installer.ReportFormatterTest" time="0.003"/>
-  <testcase name="✅ ❌ ⏭ por passo com detalhe" classname="com.wolf.installer.ReportFormatterTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

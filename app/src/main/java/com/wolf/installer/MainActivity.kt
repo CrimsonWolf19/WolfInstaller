@@ -4,6 +4,8 @@ import android.app.Activity
 import android.util.Log
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -35,6 +37,7 @@ class MainActivity : Activity() {
     private lateinit var btnInstall: Button
     private lateinit var btnPair: Button
     private lateinit var btnDiscover: Button
+    private lateinit var btnTryConnect: Button
 
     private var apkPath: String? = null
     private var wireless = false
@@ -58,12 +61,12 @@ class MainActivity : Activity() {
         btnInstall = findViewById(R.id.btn_install)
         btnPair = findViewById(R.id.btn_pair)
         btnDiscover = findViewById(R.id.btn_discover)
+        btnTryConnect = findViewById(R.id.btn_try_connect)
 
         keyPairStore = AdbKeyPairStore(getDir("adb", MODE_PRIVATE))
         mdnsDiscovery = MdnsDiscovery(this)
 
         etIp.setText(getPreferences(MODE_PRIVATE).getString("last_ip", ""))
-        etPort.setText(InstallerDefaults.DEFAULT_PORT.toString())
 
         findViewById<Button>(R.id.btn_mode_classic).setOnClickListener { setMode(false) }
         findViewById<Button>(R.id.btn_mode_wireless).setOnClickListener { setMode(true) }
@@ -71,8 +74,39 @@ class MainActivity : Activity() {
         btnPick.setOnClickListener { pickApk() }
         btnInstall.setOnClickListener { install() }
         btnDiscover.setOnClickListener { discover() }
+        btnTryConnect.setOnClickListener { tryConnect() }
 
-        setMode(false)
+        // Restaura o APK selecionado (cópia em filesDir sobrevive à limpeza de cache).
+        val savedApk = getPreferences(MODE_PRIVATE).getString("last_apk", null)
+        if (savedApk != null && File(savedApk).exists()) {
+            apkPath = savedApk
+            tvFile.text = File(savedApk).name
+        }
+        // v1.3: persiste TUDO — também porta de pareamento + código (avisando que podem estar velhos).
+        val savedPairPort = getPreferences(MODE_PRIVATE).getString("last_pair_port", "")
+        etPairPort.setText(savedPairPort)
+        etCode.setText(getPreferences(MODE_PRIVATE).getString("last_code", ""))
+        if (!savedPairPort.isNullOrEmpty()) {
+            log("⚠️ pareamento lembrado (porta $savedPairPort + código) — a porta/código mudam a cada sessão: pode estar defasado.")
+        }
+        // setMode restaura o modo salvo + a porta PRÓPRIA de cada modo.
+        setMode(getPreferences(MODE_PRIVATE).getString("last_mode", "classic") == "wireless")
+        // Watchers ligados DEPOIS da restauração (sem escrita espúria).
+        persistOnChange(etPort) { portKey(wireless) }
+        persistOnChange(etPairPort) { "last_pair_port" }
+        persistOnChange(etCode) { "last_code" }
+    }
+
+    /** Liga um TextWatcher que persiste o conteúdo do campo sob a chave dada. */
+    private fun persistOnChange(edit: EditText, keyProvider: () -> String) {
+        edit.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                getPreferences(MODE_PRIVATE).edit()
+                    .putString(keyProvider(), s?.toString()?.trim().orEmpty()).apply()
+            }
+        })
     }
 
     private fun setMode(isWireless: Boolean) {
@@ -82,9 +116,20 @@ class MainActivity : Activity() {
             "Modo: Sem fio — pareie (porta + código) e conecte na porta do diálogo"
         else
             "Modo: Clássico — porta ADB TCP (5555)"
-        if (!isWireless) etPort.setText(InstallerDefaults.DEFAULT_PORT.toString())
-        else etPort.setText("")
+        getPreferences(MODE_PRIVATE).edit()
+            .putString("last_mode", if (isWireless) "wireless" else "classic").apply()
+        // Cada modo guarda a PRÓPRIA porta: Clássico = 5555; Sem fio = a do mDNS/digitada.
+        etPort.setText(
+            getPreferences(MODE_PRIVATE).getString(
+                portKey(isWireless),
+                if (isWireless) "" else InstallerDefaults.DEFAULT_PORT.toString()
+            )
+        )
     }
+
+    /** Chave da porta lembrada, específica de cada modo. */
+    private fun portKey(isWireless: Boolean) =
+        if (isWireless) "last_port_wireless" else "last_port_classic"
 
     private fun pickApk() {
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -97,15 +142,18 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQ_PICK || resultCode != RESULT_OK || data?.data == null) return
         try {
-            val file = File(cacheDir, "selected.apk")
+            // filesDir (não cacheDir): a cópia sobrevive à limpeza de cache pelo Android.
+            val file = File(filesDir, "selected.apk")
             val input = contentResolver.openInputStream(data.data!!)
                 ?: throw IllegalStateException("não foi possível abrir o conteúdo selecionado")
             input.use { stream ->
                 file.outputStream().use { output -> stream.copyTo(output) }
             }
             apkPath = file.absolutePath
-            tvFile.text = file.name
-            log("APK selecionado: ${file.name}")
+            val displayName = data.data?.lastPathSegment ?: file.name
+            tvFile.text = displayName
+            getPreferences(MODE_PRIVATE).edit().putString("last_apk", file.absolutePath).apply()
+            log("APK selecionado: $displayName")
         } catch (e: Exception) {
             log("❌ Erro ao ler o APK — ${e.message}")
         }
@@ -126,6 +174,36 @@ class MainActivity : Activity() {
                 mdnsDiscovery.stop()
             }
         }
+    }
+
+    /**
+     * Tenta conectar usando SÓ IP + porta (sem parear). Pode falhar por autenticação,
+     * mas a tentativa é sempre permitida — serve para testar se o device já confia
+     * na chave salva de um pareamento anterior.
+     */
+    private fun tryConnect() {
+        val ip = etIp.text.toString().trim()
+        val port = etPort.text.toString().trim().toIntOrNull()
+        if (ip.isEmpty()) { log("❌ Informe o IP."); return }
+        if (port == null) { log("❌ Informe a porta de connect."); return }
+        getPreferences(MODE_PRIVATE).edit().putString("last_ip", ip).apply()
+        val mode = if (wireless) "sem fio" else "clássico"
+        Log.d("WolfInstaller", "tryConnect(): ip=$ip port=$port mode=$mode (SEM pareamento)")
+        log("--- tentando conectar $ip:$port ($mode) SEM pareamento ---")
+        btnTryConnect.isEnabled = false
+        Thread {
+            val adb: AdbSession = if (wireless) WirelessAdbSession(keyPairStore) else DadbAdbSession()
+            val res = adb.connect(ip, port)
+            Log.d("WolfInstaller", "tryConnect(): success=${res.success} output='${res.output}' error='${res.error}'")
+            runOnUiThread {
+                log((if (res.success) "✅ " else "❌ ") + (res.output.ifEmpty { res.error }))
+                if (!res.success) {
+                    log("   (falhou sem parear — use 'Parear' ou o mDNS; a porta de connect muda a cada sessão)")
+                }
+                adb.close()
+                btnTryConnect.isEnabled = true
+            }
+        }.start()
     }
 
     private fun pair() {
@@ -152,10 +230,19 @@ class MainActivity : Activity() {
 
     private fun install() {
         val ip = etIp.text.toString().trim()
-        val port = etPort.text.toString().toIntOrNull() ?: InstallerDefaults.DEFAULT_PORT
+        val port = etPort.text.toString().trim().toIntOrNull()
         val path = apkPath
         if (ip.isEmpty()) { log("❌ Informe o IP do device."); return }
+        if (port == null) {
+            log(if (wireless)
+                "❌ Informe a porta de connect (no Sem fio NÃO é 5555 — use a porta do diálogo ou mDNS)."
+            else "❌ Porta de connect inválida.")
+            return
+        }
         if (path == null) { log("❌ Escolha um APK primeiro."); return }
+        if (wireless && etPairPort.text.toString().isBlank()) {
+            log("(tentando conectar SEM pareamento prévio — pode falhar por autenticação)")
+        }
 
         getPreferences(MODE_PRIVATE).edit().putString("last_ip", ip).apply()
         btnInstall.isEnabled = false

@@ -1,7 +1,0 @@
-com.wolf.installer.app-pngs-0 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/build/generated/res/pngs/debug
-com.wolf.installer.app-resValues-1 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/build/generated/res/resValues/debug
-com.wolf.installer.app-packageDebugResources-2 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-com.wolf.installer.app-packageDebugResources-3 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-com.wolf.installer.app-debug-4 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/build/intermediates/merged_res/debug/mergeDebugResources
-com.wolf.installer.app-debug-5 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/src/debug/res
-com.wolf.installer.app-main-6 /home/user/Área de trabalho/WolfFloat-1.0/installer/app/src/main/res

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.wolf.installer.DadbRealDeviceTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-12-17T22:05:11" hostname="user-MS-7C95" time="0.001">
-  <properties/>
-  <testcase name="Dadb conecta e roda shell num device real" classname="com.wolf.installer.DadbRealDeviceTest" time="0.001">
-    <skipped/>
-  </testcase>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
