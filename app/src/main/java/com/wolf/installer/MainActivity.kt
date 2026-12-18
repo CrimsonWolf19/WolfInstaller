@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.wolf.installer.adb.AdbKeyPairStore
+import com.wolf.installer.adb.MdnsDiscovery
 import com.wolf.installer.adb.WirelessAdbSession
 import java.io.File
 
@@ -33,10 +34,12 @@ class MainActivity : Activity() {
     private lateinit var btnPick: Button
     private lateinit var btnInstall: Button
     private lateinit var btnPair: Button
+    private lateinit var btnDiscover: Button
 
     private var apkPath: String? = null
     private var wireless = false
     private lateinit var keyPairStore: AdbKeyPairStore
+    private lateinit var mdnsDiscovery: MdnsDiscovery
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,8 +57,10 @@ class MainActivity : Activity() {
         btnPick = findViewById(R.id.btn_pick)
         btnInstall = findViewById(R.id.btn_install)
         btnPair = findViewById(R.id.btn_pair)
+        btnDiscover = findViewById(R.id.btn_discover)
 
         keyPairStore = AdbKeyPairStore(getDir("adb", MODE_PRIVATE))
+        mdnsDiscovery = MdnsDiscovery(this)
 
         etIp.setText(getPreferences(MODE_PRIVATE).getString("last_ip", ""))
         etPort.setText(InstallerDefaults.DEFAULT_PORT.toString())
@@ -65,6 +70,7 @@ class MainActivity : Activity() {
         btnPair.setOnClickListener { pair() }
         btnPick.setOnClickListener { pickApk() }
         btnInstall.setOnClickListener { install() }
+        btnDiscover.setOnClickListener { discover() }
 
         setMode(false)
     }
@@ -102,6 +108,23 @@ class MainActivity : Activity() {
             log("APK selecionado: ${file.name}")
         } catch (e: Exception) {
             log("❌ Erro ao ler o APK — ${e.message}")
+        }
+    }
+
+    /** Descoberta automática via mDNS: preenche IP + porta de connect. */
+    private fun discover() {
+        Log.d("WolfInstaller", "discover(): clicado")
+        log("--- descobrindo via mDNS (adb-tls-connect) ---")
+        btnDiscover.isEnabled = false
+        mdnsDiscovery.discover("adb-tls-connect") { host, port ->
+            runOnUiThread {
+                etIp.setText(host)
+                etPort.setText(port.toString())
+                log("✅ Descoberto: $host:$port (porta de connect)")
+                log("(porta de pareamento + código ainda são manuais)")
+                btnDiscover.isEnabled = true
+                mdnsDiscovery.stop()
+            }
         }
     }
 

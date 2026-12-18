@@ -64,6 +64,13 @@
         android:orientation="vertical"
         android:visibility="gone">
 
+        <Button
+            android:id="@+id/btn_discover"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🔎 Descobrir (mDNS)"
+            android:layout_marginTop="8dp" />
+
         <EditText
             android:id="@+id/et_pair_port"
             android:layout_width="match_parent"
